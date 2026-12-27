@@ -22,7 +22,7 @@ The gallery remains a separate project so its storage, deployment access and col
 
 ## Finish a change
 
-Run the appropriate [checks](verification.md). Document new fields and defaults and include a failure test. For a visual change, review wide and narrow screens, reduced motion and keyboard controls. Use only the generated examples in issues, reviews and screenshots.
+Work on a branch and run the appropriate [checks](verification.md). The [deployment guide](hosting.md#deploy-from-one-repository) covers protected previews and which paths trigger each build. Document new fields and defaults and include a failure test. For a visual change, review wide and narrow screens, reduced motion and keyboard controls. Use only the generated examples in issues, reviews and screenshots.
 
 When an owner requests deployment, confirm the project root, protection and version from the [hosting guide](hosting.md). Use a protected test deployment first. Keep any running study on its originating deployment. Record the deployed revision and rollback target in private notes.
 

@@ -9,6 +9,22 @@ The repository describes two deployment targets. A wall-only installation needs 
 
 The root [Vercel configuration](../vercel.json) selects the container. The [gallery configuration](../week/vercel.json) selects Next.js. The repository does not set account permissions, domain aliases or storage bindings. Check the actual project and team before uploading anything. Avoid exposing production settings to untrusted changes or builds from forks.
 
+## Deploy from one repository
+
+Keep the two projects independent even if both follow `main`. Link each existing project in its Git settings and use the roots in the table above. Keep the gallery on its original deployment until any active study and review period are finished. A Git connection can start a build. Confirm the project, environment scopes and access policy first.
+
+| Environment | Wall | Gallery |
+| --- | --- | --- |
+| Production | Private `AVL_FAMILY_ACCESS` and approved `AVL_WALL_CONFIG` | Separate private study settings, operator access and private storage |
+| Preview | Platform authentication, a separate test `AVL_FAMILY_ACCESS` and **no camera configuration** | Platform authentication, no study settings, operator access or storage binding |
+| CI | Generated examples and simulated sources | Generated frames and a local test calendar |
+
+Never reuse a production password verifier on previews. A separate gate also keeps session keys independent. Review any environment variables inherited through team settings or storage integrations. Keep Git Fork Protection enabled and review outside contributions before allowing either builds or workflows. If deployment addresses should stay out of public discussions, turn off Vercel's Git comments, commit statuses and GitHub deployment records. Review builds in the private dashboard.
+
+For each change, use a branch and pull request. Wait for **Camera wall** and **Photo study** in [Verify](verification.md) and check the protected preview in a fresh browser. It should show 16 illustrated views after login. The [gallery demo](../week/README.md) works locally without storage. Merge the tested change into `main`. Confirm the active production revision in the relevant project and keep the prior deployment available for rollback.
+
+Both `vercel.json` files include a [build filter](https://vercel.com/docs/project-configuration/vercel-json#ignorecommand). Each compares `HEAD` with [the previous successful deployment](https://vercel.com/docs/environment-variables/system-environment-variables#vercel_git_previous_sha) on that branch. The wall watches its container inputs. The gallery watches its own directory, excluding tests and its README. A documentation-only change can therefore appear as a skipped or canceled build. The first deployment on a branch, or an unavailable comparison commit, triggers a build. Update the filter and [its test](../tests/deployments.test.ts) when changing what the Dockerfile or gallery consumes. Use a deliberate redeploy for settings-only changes.
+
 ## Choose a wall process
 
 | Command | Input and access |

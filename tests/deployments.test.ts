@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import test from "node:test";
+
+// Vercel runs each ignoreCommand from its project root. 0 skips, 1 builds.
+test("each Vercel project compares its inputs to the last successful deployment", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "wall-build-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const env: NodeJS.ProcessEnv = {
+    NODE_ENV: "test",
+    PATH: process.env.PATH,
+    HOME: root,
+    GIT_CONFIG_NOSYSTEM: "1",
+  };
+  const git = (...args: string[]) =>
+    execFileSync("git", args, { cwd: root, env, encoding: "utf8" }).trim();
+  git("init", "-q", "-b", "main");
+  git("config", "user.email", "tests@localhost");
+  git("config", "user.name", "Tests");
+  const commit = (...files: string[]) => {
+    for (const file of files) {
+      const path = join(root, file);
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, file);
+    }
+    git("add", ".");
+    git("commit", "-qm", "Illustration");
+    return git("rev-parse", "HEAD");
+  };
+  function decisions(previous: string) {
+    return [".", "week"].map((folder) => {
+      const config = JSON.parse(readFileSync(join(folder, "vercel.json"), "utf8"));
+      const result = spawnSync("sh", ["-c", config.ignoreCommand], {
+        cwd: join(root, folder),
+        env: { ...env, VERCEL_GIT_PREVIOUS_SHA: previous },
+      });
+      assert.ok(result.status === 0 || result.status === 1);
+      return result.status;
+    });
+  }
+  const base = commit("README.md", "week/README.md");
+  assert.deepEqual(decisions(""), [1, 1]);
+  assert.deepEqual(decisions("0".repeat(40)), [1, 1]);
+  const docs = commit("docs/hosting.md", "tests/map.ts", "week/tests/timeline.ts");
+  assert.deepEqual(decisions(base), [0, 0]);
+  const gallery = commit("week/app/page.tsx", "week/package-lock.json");
+  assert.deepEqual(decisions(docs), [0, 1]);
+  const wall = commit("src/app/page.tsx", "scripts/family/server.ts");
+  assert.deepEqual(decisions(gallery), [1, 0]);
+  assert.deepEqual(decisions(base), [1, 1]);
+  commit("scripts/traffic/controls.ts");
+  assert.deepEqual(decisions(wall), [1, 0]);
+});
