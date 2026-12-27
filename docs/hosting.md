@@ -63,18 +63,18 @@ The [configuration guide](catalog.md) covers the catalog. Pass settings to the r
 This example uses zsh with the dependencies installed, after you have created a private catalog. It keeps the passphrase out of shell history. For a real deployment, send the two outputs directly to the target's protected runtime settings. Keep them out of build logs and terminal transcripts.
 
 ```sh
-export AVL_WALL_CONFIG_FILE="$HOME/private/asheville/wall.json"
-npm run check:config
-npm run build
 (
   set -e
   set -o pipefail
+  catalog="$HOME/private/asheville/wall.json"
+  AVL_WALL_CONFIG_FILE="$catalog" npm run check:config
+  npm run build
   read -rs 'wall_pass?Wall passphrase '
   printf '\n'
   AVL_FAMILY_ACCESS=$(printf '%s' "$wall_pass" | node --import tsx scripts/access-key.ts)
   unset wall_pass
   export AVL_FAMILY_ACCESS
-  npm start
+  AVL_WALL_CONFIG_FILE="$catalog" npm start
 )
 ```
 
@@ -83,8 +83,8 @@ To validate the compact transport without printing the value, run
 ```sh
 (
   set -e
-  AVL_WALL_CONFIG=$(node --import tsx scripts/wall-config.ts --pack)
-  unset AVL_WALL_CONFIG_FILE
+  catalog="$HOME/private/asheville/wall.json"
+  AVL_WALL_CONFIG=$(AVL_WALL_CONFIG_FILE="$catalog" node --import tsx scripts/wall-config.ts --pack)
   export AVL_WALL_CONFIG
   npm run check:config
 )

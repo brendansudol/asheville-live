@@ -37,11 +37,10 @@ Save a file called `wall.json` **outside the checkout**. The following example i
 From the repository root, validate it without contacting any providers.
 
 ```sh
-export AVL_WALL_CONFIG_FILE="$HOME/private/asheville/wall.json"
-npm run check:config
+AVL_WALL_CONFIG_FILE="$HOME/private/asheville/wall.json" npm run check:config
 ```
 
-For a loopback preview run `ASHEVILLE_VIDEO=0 npm run dev:helper`. This serves the real media you configured. The switch disables the optional local browser relay. The family server uses its own [access gate](hosting.md). The regular `npm run dev` always opens the examples.
+The setting above applies only to validation. Follow the [local preview instructions](../README.md#bring-your-own-cameras) to load the file with the helper. For other local tools, set `AVL_WALL_CONFIG_FILE` on the command that launches the tool. The family server uses its own [access gate](hosting.md). The regular `npm run dev` always opens the examples.
 
 ## Choose an input
 

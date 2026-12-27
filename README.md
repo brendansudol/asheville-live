@@ -1,10 +1,10 @@
 # Asheville Live
 
-A camera wall and map for Asheville and the Blue Ridge Mountains. Browse a grid, open a view, save favorites on your device, or share a selection. The optional gallery lets you review a week of photographs by place and time.
+A camera wall and map for Asheville and the Blue Ridge Mountains, built with TypeScript and Next.js. Browse a grid, open a view, save favorites on your device, or share a selection. The optional gallery lets you review a week of photographs by place and time.
 
 ![Four illustrated example views of a mountain ridge, a city square, a river and a bridge](docs/wall.svg)
 
-**One repository contains both apps.** The wall lives at the root. [The photo study](week/README.md) lives in `week/`. Each has its own installation, deployment and access controls. Both ship with illustrated examples. The same components render configured views.
+**One repository contains both apps.** The wall lives at the root. [The photo study](week/README.md) lives in `week/`. Each has its own installation, deployment and access controls. A fresh checkout runs on illustrations. Live camera lists, credentials and saved photos stay outside the repository.
 
 ## Try the wall
 
@@ -35,17 +35,22 @@ Open [the local gallery](http://127.0.0.1:37942). It creates example images in m
 
 ## Bring your own cameras
 
-See [Configuring the wall](docs/catalog.md) for a minimal example and the supported players. Use an operator-owned JSON file outside the repository. The default Next.js development server always loads the illustrations. To preview a configured wall on loopback, use
+Save the [example camera file](docs/catalog.md) outside the repository and replace its placeholder URLs with media you can display. `npm run dev` always shows illustrations. Stop it before starting the helper on the same port.
+
+This checks your file, then serves your wall on [127.0.0.1:3000](http://127.0.0.1:3000) with the local traffic relay off. Opening the wall contacts your providers. The file setting lasts only for this session.
 
 ```sh
-export AVL_WALL_CONFIG_FILE="$HOME/private/asheville/wall.json"
-npm run check:config
-ASHEVILLE_VIDEO=0 npm run dev:helper
+(
+  export AVL_WALL_CONFIG_FILE="$HOME/private/asheville/wall.json"
+  npm run check:config && ASHEVILLE_VIDEO=0 npm run dev:helper
+)
 ```
 
 Use only sources you have permission to display. Authorized viewers receive the information needed to open the players and see credits. Keep passwords, temporary grants and signed media URLs out of camera data. A configured wall never grants permission to take or store photos.
 
 ## Run the hosted version locally
+
+Stop the development server. For an illustrated production build, run these commands in a shell without camera or access settings.
 
 ```sh
 npm run build
