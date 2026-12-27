@@ -33,6 +33,7 @@ test("each Vercel project compares its inputs to the last successful deployment"
   function decisions(previous: string) {
     return [".", "week"].map((folder) => {
       const config = JSON.parse(readFileSync(join(folder, "vercel.json"), "utf8"));
+      assert.ok(config.ignoreCommand.length <= 256, "Vercel limits ignoreCommand to 256 characters");
       const result = spawnSync("sh", ["-c", config.ignoreCommand], {
         cwd: join(root, folder),
         env: { ...env, VERCEL_GIT_PREVIOUS_SHA: previous },
