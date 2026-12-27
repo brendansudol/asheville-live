@@ -27,8 +27,14 @@ export const time = (t: number) =>
 export const dayText = (t: number) =>
   dateFmt(t, { month: "short", day: "numeric" });
 export const stamp = (t: number) => dayText(t) + " · " + time(t);
+const illustrated = process.env.STUDY_EXAMPLES === "1";
+export const statusURL = illustrated
+  ? "/illustrations/status.json"
+  : "/api/status";
 export const imageURL = (entry: Entry) =>
-  "/api/image?id=" + entry.id + "&t=" + entry.slot;
+  illustrated
+    ? `/illustrations/${entry.id}-${entry.slot}.webp`
+    : "/api/image?id=" + entry.id + "&t=" + entry.slot;
 export const present = (e: Entry, now: number) =>
   e.state === "saved" && now < (e.expires ?? availableUntil(e.at));
 export function createView(input: CalendarInput) {

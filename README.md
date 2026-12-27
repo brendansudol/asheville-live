@@ -31,7 +31,7 @@ npm --prefix week ci
 npm --prefix week run demo
 ```
 
-Open [the local gallery](http://127.0.0.1:37942). It creates example images in memory, including a simulated outage. Explore a day, step through a location, or export a CSV or ZIP. No workflow starts and no storage is connected.
+Open [the local gallery](http://127.0.0.1:37942). It creates example images in memory, including a simulated outage. Explore a day, step through a location, or export a CSV or ZIP. No workflow starts and no storage is connected. [Protected gallery previews](week/README.md#review-a-branch) use the same illustrations.
 
 ## Bring your own cameras
 

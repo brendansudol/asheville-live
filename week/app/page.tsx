@@ -8,6 +8,7 @@ import {
 } from "../lib/calendar";
 import {
   type Info,
+  statusURL,
   time,
   dayText,
   stamp,
@@ -414,7 +415,7 @@ export default function Page() {
   const refresh = useCallback(async () => {
     setBusy(true);
     try {
-      const r = await fetch("/api/status", {
+      const r = await fetch(statusURL, {
         cache: "no-store",
         redirect: "error",
         signal: AbortSignal.timeout(22000),

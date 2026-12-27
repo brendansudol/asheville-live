@@ -30,13 +30,13 @@ test("each Vercel project compares its inputs to the last successful deployment"
     git("commit", "-qm", "Illustration");
     return git("rev-parse", "HEAD");
   };
-  function decisions(previous: string) {
+  function decisions(previous: string, target = "production") {
     return [".", "week"].map((folder) => {
       const config = JSON.parse(readFileSync(join(folder, "vercel.json"), "utf8"));
       assert.ok(config.ignoreCommand.length <= 256, "Vercel limits ignoreCommand to 256 characters");
       const result = spawnSync("sh", ["-c", config.ignoreCommand], {
         cwd: join(root, folder),
-        env: { ...env, VERCEL_GIT_PREVIOUS_SHA: previous },
+        env: { ...env, VERCEL_GIT_PREVIOUS_SHA: previous, VERCEL_ENV: target },
       });
       assert.ok(result.status === 0 || result.status === 1);
       return result.status;
@@ -52,6 +52,10 @@ test("each Vercel project compares its inputs to the last successful deployment"
   const wall = commit("src/app/page.tsx", "scripts/family/server.ts");
   assert.deepEqual(decisions(gallery), [1, 0]);
   assert.deepEqual(decisions(base), [1, 1]);
-  commit("scripts/traffic/controls.ts");
+  const traffic = commit("scripts/traffic/controls.ts");
   assert.deepEqual(decisions(wall), [1, 0]);
+  assert.deepEqual(decisions(wall, "preview"), [1, 0]);
+  commit("src/lib/scene.ts");
+  assert.deepEqual(decisions(traffic), [1, 0]);
+  assert.deepEqual(decisions(traffic, "preview"), [1, 1]);
 });

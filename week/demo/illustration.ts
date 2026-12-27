@@ -5,7 +5,7 @@ import type { Id } from "../lib/calendar";
 import type { Raw } from "../lib/picture";
 import { time } from "../lib/view";
 
-// The operator build excludes tests. Local art reuses the wall renderer.
+// The local demo and protected preview both use the wall renderer.
 // No configured camera URL, caption or real pixels are used to draw a sample.
 const illustrations = new Map([
   ["ridge", "ridge-dawn"],

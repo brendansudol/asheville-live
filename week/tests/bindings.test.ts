@@ -1,7 +1,11 @@
 import "./isolated";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { privateStoreOrigin, runDetailsUrl } from "../lib/bindings";
+import {
+  illustratedPreview,
+  privateStoreOrigin,
+  runDetailsUrl,
+} from "../lib/bindings";
 import { GET as readStatus } from "../app/api/status/route";
 
 const expected = {
@@ -13,6 +17,27 @@ const expected = {
 };
 const withStore = { ...expected, BLOB_STORE_ID: "store_CameraDemo" };
 const origin = "https://camerademo.private.blob.vercel-storage.com";
+
+test("only an unbound preview can build the sample archive", () => {
+  assert.equal(illustratedPreview({}), false);
+  assert.equal(illustratedPreview(withStore), false);
+  const preview = { VERCEL_ENV: "preview" };
+  assert.equal(illustratedPreview(preview), true);
+  assert.equal(privateStoreOrigin(preview), undefined);
+  for (const name of [
+    "AVL_WEEK_CONFIG",
+    "AVL_WEEK_OPERATOR",
+    "BLOB_STORE_ID",
+    "BLOB_READ_WRITE_TOKEN",
+    "AVL_WALL_CONFIG",
+    "AVL_FAMILY_ACCESS",
+  ]) {
+    assert.throws(
+      () => illustratedPreview({ ...preview, [name]: "test" }),
+      /Remove all operator and storage settings/,
+    );
+  }
+});
 
 test("only the bound production project may access the configured private store", () => {
   assert.equal(privateStoreOrigin(withStore), origin);

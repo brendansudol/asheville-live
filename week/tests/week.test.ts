@@ -2,7 +2,7 @@ import "./isolated";
 import test from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
-import { still } from "./illustration";
+import { still } from "../demo/illustration";
 import { safeBrowserRequest } from "../lib/players";
 import { allowedRedirect } from "../lib/stills";
 import { prepare, sourceIsOld } from "../lib/picture";

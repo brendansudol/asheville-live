@@ -7,11 +7,11 @@ Start at the [README](../README.md). For a change to the interface or player, ru
 | Part | Source of truth | How it runs |
 | --- | --- | --- |
 | Wall interface and media | `src/` and `scripts/` in this repository | Illustrated Next.js, optional local tools, or the password-protected container |
-| Photo gallery and collection | `week/` in the same repository | Local sample server or a separately protected gallery and finite workflow |
+| Photo gallery and collection | `week/` in the same repository | Local sample server, illustrated preview or a separately protected gallery and finite workflow |
 | Real settings and media permissions | Operator's private files and project settings | Validated by the two server schemas. No production data is needed for development. |
 | Active release and workflow | Hosting dashboard and private operator notes | Check each project separately. Git history alone cannot identify a live deployment. |
 
-The gallery remains a separate project so its storage, deployment access and collection schedule stay independent. An interface change on the wall can be released without touching a study. Both apps have their own lockfile. The local study illustrations reuse drawing code from the wall.
+The gallery remains a separate project so its storage, deployment access and collection schedule stay independent. An interface change on the wall can be released without touching a study. Both apps have their own lockfile. The study’s local demo and preview build reuse drawing code from the wall.
 
 ## Before making a change
 

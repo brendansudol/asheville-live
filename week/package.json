@@ -7,15 +7,17 @@
   },
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
+    "prebuild": "tsx demo/build.ts",
     "build": "next build",
     "start": "next start -H 127.0.0.1",
     "test": "tsx --test tests/*.test.ts",
     "check": "tsc --noEmit",
-    "fmt": "prettier --write app lib workflows tests next.config.ts package.json tsconfig.json",
+    "fmt": "prettier --write app lib workflows tests demo next.config.ts package.json tsconfig.json",
     "test:browser": "tsx tests/gallery.ts",
+    "test:preview": "VERCEL_ENV=preview npm run build && tsx tests/gallery.ts --preview",
     "demo": "tsx tests/demo.ts",
     "check:plan": "tsx tests/plan.ts",
-    "format:check": "prettier --check app lib workflows tests next.config.ts package.json tsconfig.json"
+    "format:check": "prettier --check app lib workflows tests demo next.config.ts package.json tsconfig.json"
   },
   "dependencies": {
     "@sparticuz/chromium": "158.0.1",

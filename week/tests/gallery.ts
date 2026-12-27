@@ -9,9 +9,10 @@ import sharp from "sharp";
 import { availableUntil } from "../lib/calendar";
 import { sampleCalendar } from "../lib/sample";
 const { FIRST, slots } = sampleCalendar;
-import { sampleWeek } from "./fixtures";
+import { sampleWeek } from "../demo/fixtures";
 
 const url = "http://127.0.0.1:37943";
+const preview = process.argv.includes("--preview");
 const scene =
   '<svg xmlns="http://www.w3.org/2000/svg" width="896" height="504" viewBox="0 0 896 504"><rect width="100%" height="100%" fill="#748585"/><path d="M0 230L100 200 240 360 560 230 896 170 V504H0Z" fill="#374747"/></svg>';
 async function verify(b: Browser, kind: string, sampleFrame: Buffer) {
@@ -34,22 +35,44 @@ async function verify(b: Browser, kind: string, sampleFrame: Buffer) {
     assert.equal(res.status(), code);
     assert.match(res.headers()["cache-control"] ?? "", /private, no-store/);
   }
+  const manifest = await ctx.request.get(url + "/illustrations/status.json");
+  assert.equal(manifest.status(), preview ? 200 : 404);
+  if (preview) {
+    const { plan, log, runUrl } = await manifest.json();
+    assert.equal(plan.demo, true);
+    assert.equal(log.run, undefined);
+    assert.equal(runUrl, undefined);
+    assert.ok(
+      plan.roster.every((c: { url: string }) => c.url.startsWith("sample://")),
+    );
+  }
   const page = await ctx.newPage();
   page.setDefaultTimeout(12000);
-  let sample = sampleWeek(0, () => sampleFrame.length);
+  let sample = sampleWeek(preview ? 56 : 0, () => sampleFrame.length);
   const issues: string[] = [];
   page.on("pageerror", (e) => issues.push(e.message.slice(0, 130)));
-  await ctx.route("**/*", (r) =>
-    new URL(r.request().url()).origin === url ? r.continue() : r.abort(),
-  );
-  await ctx.route("**/api/status", (r) => r.fulfill({ json: sample }));
-  await ctx.route("**/api/image?*", (r) =>
-    r.fulfill({ contentType: "image/webp", body: sampleFrame }),
-  );
+  await ctx.route("**/*", (r) => {
+    const { origin, pathname } = new URL(r.request().url());
+    if (
+      origin !== url ||
+      (preview && /^\/(api|\.well-known)\//.test(pathname))
+    ) {
+      issues.push("Unexpected network request");
+      return r.abort();
+    }
+    return r.continue();
+  });
+  if (!preview) {
+    await ctx.route("**/api/status", (r) => r.fulfill({ json: sample }));
+    await ctx.route("**/api/image?*", (r) =>
+      r.fulfill({ contentType: "image/webp", body: sampleFrame }),
+    );
+  }
   await page.goto(url, { waitUntil: "domcontentloaded" });
   await page.waitForSelector("article.camera img");
   const posters = page.locator(".poster");
   assert.equal(await posters.count(), 9);
+  if (preview) await page.getByRole("button", { name: /Test set/ }).click();
   assert.equal(
     await page
       .getByRole("button", { name: /Test set/ })
@@ -77,8 +100,10 @@ async function verify(b: Browser, kind: string, sampleFrame: Buffer) {
   }
   await page.setViewportSize({ width: 1190, height: 900 });
   await page.getByRole("button", { name: "Latest" }).click();
-  await page.getByText(/first weekly photos/).waitFor();
-  sample = sampleWeek(56, () => sampleFrame.length);
+  if (!preview) {
+    await page.getByText(/first weekly photos/).waitFor();
+    sample = sampleWeek(56, () => sampleFrame.length);
+  }
   await page.getByRole("button", { name: "Refresh" }).click();
   await page.locator(".camera img").first().waitFor();
   assert.equal(await page.locator(".camera img").count(), 8);
@@ -122,6 +147,20 @@ async function verify(b: Browser, kind: string, sampleFrame: Buffer) {
         unzipped[e.name].length === e.bytes,
     ),
   );
+  if (preview) {
+    const frame = await sharp(unzipped[m.entries[0].name]).metadata();
+    assert.deepEqual(
+      [frame.format, frame.width, frame.height],
+      ["webp", 896, 504],
+    );
+    assert.deepEqual(issues, []);
+    console.log(
+      kind,
+      "Static preview, six widths, detail, CSV, 212 illustrated frames in a ZIP, no API or external requests",
+    );
+    await ctx.close();
+    return;
+  }
   await page.getByRole("button", { name: /How it works/ }).click();
   await page.getByText(/lifetime/).waitFor();
   sample = sampleWeek(slots.length, () => sampleFrame.length);
@@ -144,7 +183,7 @@ async function verify(b: Browser, kind: string, sampleFrame: Buffer) {
 }
 
 async function main() {
-  const choices = process.argv.slice(2);
+  const choices = process.argv.slice(2).filter((x) => x !== "--preview");
   if (!choices.length) choices.push("chrome");
   const server = spawn(
     process.execPath,

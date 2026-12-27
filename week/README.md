@@ -15,7 +15,15 @@ npm --prefix week run demo
 
 Open [the sample gallery](http://127.0.0.1:37942). Illustrations are generated in memory. One example camera goes offline and later slots have not happened yet. Try the timeline, arrow keys, image viewer, CSV and ZIP downloads. Stopping the process discards the in-memory archive.
 
-Only `demo` starts this sample server. It clears inherited study and storage settings, binds to loopback and rejects control and workflow routes. `npm run dev` inside this folder starts plain Next.js. Its archive API stays disconnected without a matching production binding.
+Only `demo` starts this loopback server. It clears inherited study and storage settings, binds to loopback and rejects control and workflow routes. `npm run dev` inside this folder starts plain Next.js. Its archive API stays disconnected without a matching production binding.
+
+## Review a branch
+
+A Vercel **preview** build uses the same [illustrations](demo/render.ts) as the local demo. The prebuild step creates a static example timeline and WebP files in the reserved, ignored directory `public/illustrations/`. The browser can open, compare and export them without calling the study APIs. The example has no workflow ID or real camera URLs. A normal production build clears the generated files and uses the authenticated archive APIs.
+
+Keep Vercel Authentication on all domains. Give previews **no** operator settings, storage integration variables or wall settings. The build stops if it finds any. Limit storage integrations to production. For Git deployments, use `week/` as the root, `npm run build` as the build command and allow access to the shared artwork in `src/` outside the root. Neither preview nor production needs the wall's installed dependencies. Keep access to private deployment settings restricted to trusted code.
+
+To test this locally with Chrome and no credentials, run `npm --prefix week run test:preview` at the repository root. This command replaces the local Next.js build. Run `npm --prefix week run build` again before testing the ordinary disconnected server. Do not save any of your own files in the generated directory.
 
 ## Decide what to collect
 

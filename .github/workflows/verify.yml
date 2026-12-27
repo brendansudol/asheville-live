@@ -76,6 +76,8 @@ jobs:
           npm run check
           npm test
           npm run check:plan
+      - name: Verify the illustrated preview in Chrome
+        run: npm run test:preview
       - name: Verify the gallery and exports in Chrome
         run: |
           npm run build

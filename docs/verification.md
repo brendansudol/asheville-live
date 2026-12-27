@@ -62,9 +62,12 @@ npm --prefix week run format:check
 npm --prefix week run check
 npm --prefix week test
 npm --prefix week run check:plan
+npm --prefix week run test:preview
 npm --prefix week run build
 npm --prefix week run test:browser
 ```
+
+`test:preview` builds a [static sample archive](../week/README.md#review-a-branch) with no operator settings. Chrome verifies that navigation and downloads require no API or external requests. The production build then removes generated assets. Both suites check that the archive and operator endpoints stay disconnected.
 
 The tests cover date boundaries, expected keys, validation, storage bindings, image quality and retention. The browser check uses a local production build on port 37943. It first verifies disconnected APIs, then supplies generated image responses for timeline, mobile, keyboard, credit and download checks. It uses installed Google Chrome by default. With matching Playwright browsers installed you can also pass `-- chromium webkit firefox`.
 

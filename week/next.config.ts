@@ -1,5 +1,6 @@
 import { withWorkflow } from "workflow/next";
 import type { NextConfig } from "next";
+import { illustratedPreview } from "./lib/bindings";
 
 const videoFiles = [
   "./node_modules/@sparticuz/chromium/bin/**",
@@ -11,6 +12,8 @@ const config: NextConfig = {
   // Keep its bundling and file tracing relative to this project in either layout.
   turbopack: { root: process.cwd() },
   outputFileTracingRoot: process.cwd(),
+  // Only this public Boolean is compiled into the UI. Production still reads the protected APIs.
+  env: { STUDY_EXAMPLES: illustratedPreview(process.env) ? "1" : "0" },
   poweredByHeader: false,
   devIndicators: false,
   serverExternalPackages: [

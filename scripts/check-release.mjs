@@ -25,7 +25,7 @@ const configs = new Set([
   ".env.example",
 ]);
 const folders =
-  /^(?:week\/)?(?:\.vercel|\.local|node_modules|\.next|\.git|photos|captures|dist|test-results|playwright-report|app\/\.well-known)\//;
+  /^(?:week\/)?(?:\.vercel|\.local|node_modules|\.next|\.git|photos|captures|public\/illustrations|dist|test-results|playwright-report|app\/\.well-known)\//;
 const signals = [
   ["packed configuration", /gz:H4sI[A-Za-z0-9/+]{25,}/],
   ["access record", /\bv1\.[A-Za-z0-9_-]{100,}/],

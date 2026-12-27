@@ -4,5 +4,6 @@
     "iad1"
   ],
   "framework": "nextjs",
-  "ignoreCommand": "ref=$VERCEL_GIT_PREVIOUS_SHA; test -n \"$ref\" && git diff --quiet \"$ref\" HEAD -- . ':(exclude)README.md' ':(exclude)tests/**' || exit 1"
+  "ignoreCommand": "ref=$VERCEL_GIT_PREVIOUS_SHA; art=; [ \"$VERCEL_ENV\" != preview ] || art=\"../src/lib/scene.ts ../src/data/samples.ts\"; test -n \"$ref\" && git diff --quiet \"$ref\" HEAD -- . $art ':(exclude)README.md' ':(exclude)tests/**' || exit 1",
+  "buildCommand": "npm run build"
 }

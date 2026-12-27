@@ -2,6 +2,20 @@
 // a credential. Vercel Authentication must cover all domains for this project.
 type Env = Readonly<Record<string, string | undefined>>;
 
+// This controls a build of the fictional gallery. The real APIs still require
+// a production binding, including when a preview URL is opened directly.
+export function illustratedPreview(env: Env): boolean {
+  if (env.VERCEL_ENV !== "preview") return false;
+  if (
+    Object.entries(env).some(
+      ([key, value]) =>
+        value && /^(AVL_WEEK_|BLOB_|AVL_WALL_|AVL_FAMILY_)/.test(key),
+    )
+  )
+    throw Error("Remove all operator and storage settings from previews.");
+  return true;
+}
+
 export function privateStoreOrigin(env: Env): string | undefined {
   const project = env.AVL_WEEK_EXPECTED_PROJECT;
   const store = env.AVL_WEEK_EXPECTED_STORE;
