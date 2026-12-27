@@ -7,7 +7,9 @@ playwright-report
 test-results
 *.tsbuildinfo
 *.log
-.git
+# Vercel's Git build needs the checkout to compare commits. The CLI already
+# excludes local Git metadata. The Docker context uses its own allowlist.
+.github/
 *.command
 .local/
 scripts/*.ts

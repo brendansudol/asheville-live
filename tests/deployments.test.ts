@@ -5,6 +5,16 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 
+test("Git builds retain revision metadata outside the container", () => {
+  for (const file of [".vercelignore", "week/.vercelignore"]) {
+    // Removing .git here turns git diff into a filesystem comparison.
+    assert.doesNotMatch(readFileSync(file, "utf8"), /^\s*(?:\*\*\/|\/)?\.git(?:\/.*|\*+)?\s*$/m);
+  }
+  const rules = readFileSync(".dockerignore", "utf8").trim().split(/\r?\n/);
+  assert.equal(rules[0], "*");
+  assert.ok(rules.every((line) => !/^!\s*\/?\.git(?:$|\/)/.test(line)));
+});
+
 // Vercel runs each ignoreCommand from its project root. 0 skips, 1 builds.
 test("each Vercel project compares its inputs to the last successful deployment", (t) => {
   const root = mkdtempSync(join(tmpdir(), "wall-build-"));
