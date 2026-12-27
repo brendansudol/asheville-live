@@ -1,0 +1,79 @@
+# Hosting and access
+
+The repository describes two deployment targets. A wall-only installation needs just the first. Use separate project settings so the wall never receives storage or photo study credentials.
+
+| Target | Root | Entry | Viewer access |
+| --- | --- | --- | --- |
+| Wall | repository root | [Dockerfile](../Dockerfile) and [custom Node server](../scripts/family/server.ts) | App password, with additional platform protection for previews as appropriate |
+| Optional gallery | [week/](../week/README.md) | Next.js, Workflow and private Blob | Platform authentication on every domain, including production |
+
+The root [Vercel configuration](../vercel.json) selects the container. The [gallery configuration](../week/vercel.json) selects Next.js. The repository does not set account permissions, domain aliases or storage bindings. Check the actual project and team before uploading anything. Avoid exposing production settings to untrusted changes or builds from forks.
+
+## Choose a wall process
+
+| Command | Input and access |
+| --- | --- |
+| `npm run dev` | Illustrated examples on `127.0.0.1:3000`. Plain Next.js never installs an operator catalog. |
+| `ASHEVILLE_VIDEO=0 npm run dev:helper` | Loopback preview using a configured directory and no local traffic relay. |
+| `npm run build` then `npm start` | Compiles and runs the same HTTP server used by the container. Its local port defaults to 37800. It requires a gate for any configured directory. |
+| `npm run build:viewer` then `npm run window` | Optional [foreground viewer](desktop.md). Rebuild with `npm run build` before using the family server again. |
+
+The container binds its HTTP port on all interfaces. The app refuses a hosted start without a valid access record. For a strictly local Docker illustration test only, the Docker command below maps the container port to loopback. It does not supply a directory, camera account or password.
+
+```sh
+docker build -t asheville-wall .
+docker run --rm -p 127.0.0.1:37800:80 -e AVL_LOCAL_DEMO=1 asheville-wall
+```
+
+## Configure the wall privately
+
+The [configuration guide](catalog.md) covers the catalog. Pass settings to the runtime process through your secret manager or environment. The custom server reads settings at startup. Do not bake them into an image, put them in `next.config.ts` or publish them with a `NEXT_PUBLIC_` prefix. The blank [environment template](../.env.example) names the inputs.
+
+- **`AVL_FAMILY_ACCESS`** holds a salted scrypt verifier and a separate session signing key. Generate one record per installation and give the same record to every instance. The password is 12–128 characters after trimming. Use a unique, strong passphrase.
+- **`AVL_WALL_CONFIG`** contains a private catalog, optionally compacted. Use `AVL_WALL_CONFIG_FILE` instead on a machine that has an accessible private file. The absolute path from a developer laptop will not be present in the container.
+- **`ASHEVILLE_ORIGIN`** is optional. Set it to the exact canonical origin, with scheme and no trailing slash, when the proxy needs an explicit public origin. This pins login and socket origin checks to that domain. Leave it unset for ordinary same-origin requests on multiple protected domains.
+- **`AVL_FUNCTION_SECONDS`** optionally describes the runtime duration budget in seconds. The server rotates sockets before that limit. This setting does not change the host's own limit.
+
+### Local shell example
+
+This example uses zsh with the dependencies installed, after you have created a private catalog. It keeps the passphrase out of shell history. For a real deployment, send the two outputs directly to the target's protected runtime settings. Keep them out of build logs and terminal transcripts.
+
+```sh
+export AVL_WALL_CONFIG_FILE="$HOME/private/asheville/wall.json"
+npm run check:config
+npm run build
+(
+  set -e
+  set -o pipefail
+  read -rs 'wall_pass?Wall passphrase '
+  printf '\n'
+  AVL_FAMILY_ACCESS=$(printf '%s' "$wall_pass" | node --import tsx scripts/access-key.ts)
+  unset wall_pass
+  export AVL_FAMILY_ACCESS
+  npm start
+)
+```
+
+To validate the compact transport without printing the value, run
+
+```sh
+(
+  set -e
+  AVL_WALL_CONFIG=$(node --import tsx scripts/wall-config.ts --pack)
+  unset AVL_WALL_CONFIG_FILE
+  export AVL_WALL_CONFIG
+  npm run check:config
+)
+```
+
+`scripts/access-key.ts` and `scripts/wall-config.ts --pack` write only their machine-readable result to stdout. Use a private pipe for that output. The compact format is gzip plus Base64, which is reversible.
+
+## Validate a release
+
+1. Run the [offline checks](verification.md). Record the exact revision and access settings in a private handoff. Back up the private inputs separately from Git.
+2. Confirm the project root, region, container support, available memory, runtime limits and WebSocket support in the target account. Keep old deployments protected. Use synthetic media and isolated settings for previews.
+3. On a protected test deployment, use a fresh browser. Check that the wall returns the sign-in screen and `/api/cameras` returns 401 before login. Check the same for previews and aliases. Verify search, maps, source credits and an agreed camera selection after login. Check **Lock** and unauthorized reads again.
+4. Review cost and permitted playback scope before inviting anyone. A shared password gives access to the entire configured wall. Send the stable URL and the password separately. To revoke all sessions, generate a new record, replace it in the runtime settings, restart or redeploy, and check older URLs too.
+5. Roll back a failed wall release to a known working version with matching settings. Leave the gallery alone. A gallery deployment does not migrate a running workflow.
+
+The signed cookie is scoped to its host, HttpOnly and Secure. Use HTTPS outside loopback. The login form offers a persistent cookie or a session cookie. Login throttling and video sharing are per server instance. See [Security](../SECURITY.md) for the limits of the shared gate.

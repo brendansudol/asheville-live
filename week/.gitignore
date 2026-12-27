@@ -1,0 +1,16 @@
+.env*
+!.env.example
+.vercel
+.next
+.swc
+node_modules
+.workflows
+.workflow
+**/.well-known/workflow
+*.tsbuildinfo
+next-env.d.ts
+*.log
+*.webp
+*.jpg
+*.png
+.DS_Store

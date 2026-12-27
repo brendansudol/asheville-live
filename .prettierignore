@@ -1,0 +1,11 @@
+node_modules
+.next
+.vercel
+package-lock.json
+test-results
+playwright-report
+dist/
+.family/
+week/
+docs/*.geojson
+.local/

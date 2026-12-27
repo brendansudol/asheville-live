@@ -1,0 +1,44 @@
+{
+  "name": "asheville-week",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1",
+    "test": "tsx --test tests/*.test.ts",
+    "check": "tsc --noEmit",
+    "fmt": "prettier --write app lib workflows tests next.config.ts package.json tsconfig.json",
+    "test:browser": "tsx tests/gallery.ts",
+    "demo": "tsx tests/demo.ts",
+    "check:plan": "tsx tests/plan.ts",
+    "format:check": "prettier --check app lib workflows tests next.config.ts package.json tsconfig.json"
+  },
+  "dependencies": {
+    "@sparticuz/chromium": "158.0.1",
+    "@vercel/blob": "3.0.1",
+    "fflate": "0.8.4",
+    "hls.js": "1.7.5",
+    "next": "16.5.3",
+    "playwright-core": "1.66.1",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "sharp": "0.35.6",
+    "workflow": "5.13.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "prettier": "3.7.4",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "minimatch@^10.2.4": "11.0.28"
+  }
+}
