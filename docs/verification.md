@@ -2,6 +2,10 @@
 
 Use Node 22.14+ in the 22 series. Run commands from the repository root. Use a clean checkout without operator settings, `BASE_URL` or a development server already running. Install the wall with `npm ci` and the gallery with `npm --prefix week ci`.
 
+## Automated checks
+
+The [Verify workflow](../.github/workflows/verify.yml) checks pull requests and updates to `main`. The two read-only jobs, **Camera wall** and **Photo study**, install their own lockfiles. They run on GitHub-hosted runners with Chrome and use the illustrated directory, fictional providers and generated frames. No private settings, real study actions, Vercel tokens or production media are required. A maintainer can rerun the checks from the Actions tab. Use the optional local FFmpeg and Docker tests below when changing those paths.
+
 ## Wall
 
 ```sh

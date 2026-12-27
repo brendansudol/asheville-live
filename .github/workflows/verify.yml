@@ -1,0 +1,82 @@
+name: Verify
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  VERCEL_TELEMETRY_DISABLED: "1"
+
+jobs:
+  wall:
+    name: Camera wall
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Check the tracked files before installing
+        run: node scripts/check-release.mjs
+      - run: npm ci --no-fund
+      - name: Check types, formatting, tests and examples
+        run: |
+          npm run format:check
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run export:catalog -- --check
+          npm run preview:art -- --check
+      - name: Test the demo and simulated sources in Chrome
+        run: |
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          test -x "$CHROMIUM_PATH"
+          npm run build:viewer
+          npm run test:demo
+          npm run test:browser
+      - name: Verify the password gate and video handover
+        run: |
+          npm run build
+          npm run test:host
+          TEST_BROWSER=chrome npm run check:renewal
+
+  gallery:
+    name: Photo study
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: week
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --no-fund
+      - name: Verify the sample calendar and archive boundaries
+        run: |
+          npm run format:check
+          npm run check
+          npm test
+          npm run check:plan
+      - name: Verify the gallery and exports in Chrome
+        run: |
+          npm run build
+          npm run test:browser
