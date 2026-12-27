@@ -25,6 +25,14 @@ For each change, use a branch and pull request. Wait for **Camera wall** and **P
 
 Both `vercel.json` files include a [build filter](https://vercel.com/docs/project-configuration/vercel-json#ignorecommand). Each compares `HEAD` with [the previous successful deployment](https://vercel.com/docs/environment-variables/system-environment-variables#vercel_git_previous_sha) on that branch. The wall watches its container configuration, source, public assets and server and traffic scripts. The gallery watches its own directory, excluding tests and its README. Gallery previews also watch the shared artwork in the wall. A documentation-only change can therefore appear as a skipped or canceled build. The first deployment on a branch, or an unavailable comparison commit, triggers a build. Update the filter and [its test](../tests/deployments.test.ts) when changing what the Dockerfile or gallery consumes. Use a deliberate redeploy for settings-only changes.
 
+### Check a skipped build
+
+The [wall](../vercel.json) and [gallery](../week/vercel.json) use Git from the Vercel checkout. Keep `.git` out of the exclusion lists in both `.vercelignore` files. [Vercel CLI already omits local Git metadata](https://vercel.com/docs/builds/build-features#ignored-files-and-folders). The [Docker allowlist](../.dockerignore) controls the wall image independently.
+
+1. Push an app change to a branch and wait for the protected preview to become ready.
+2. Push a change to documentation alone on that branch. The build should stop at the ignore step and the previous preview should still work.
+3. If the second push builds, check the log for a missing comparison commit or `git diff --no-index`. The latter means Git cannot see the checkout. Check the project root and exclusions. Run the [deployment tests](../tests/deployments.test.ts) after adjusting either filter.
+
 ## Choose a wall process
 
 | Command | Input and access |
