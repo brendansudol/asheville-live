@@ -1,10 +1,10 @@
 # Configuring the wall
 
-The wall loads a **single versioned directory** when its Node launcher starts. A fresh checkout uses the illustrations in [samples.ts](../src/data/samples.ts). A custom directory supplies all views, in featured order. To add a camera to your personal wall, edit your private input and restart the launcher.
+The Node launcher loads one complete camera catalog at startup. With no input it uses [illustrations](../src/data/samples.ts). To add or reorder cameras, edit your private catalog and restart the launcher.
 
-## A minimal directory
+## A minimal catalog
 
-Save a file called `wall.json` **outside the checkout**. The following example is valid, but the example domains have no media. Replace them with stable URLs for content you are allowed to show. Keep a separate, backed-up copy.
+Save this JSON as `$HOME/private/asheville/wall.json` outside the checkout. The placeholder URLs are valid for testing the format. Replace them with authorized media before viewing.
 
 ```json
 {
@@ -40,7 +40,7 @@ From the repository root, validate it without contacting any providers.
 AVL_WALL_CONFIG_FILE="$HOME/private/asheville/wall.json" npm run check:config
 ```
 
-The setting above applies only to validation. Follow the [local preview instructions](../README.md#bring-your-own-cameras) to load the file with the helper. For other local tools, set `AVL_WALL_CONFIG_FILE` on the command that launches the tool. The family server uses its own [access gate](hosting.md). The regular `npm run dev` always opens the examples.
+This setting applies only to validation. Follow the [local preview instructions](../README.md#bring-your-own-cameras) to load the file. For other tools, set `AVL_WALL_CONFIG_FILE` on the command that starts the tool.
 
 ## Choose an input
 
@@ -76,15 +76,20 @@ List every preview and full image origin in `frameOrigins` as an HTTPS origin wi
 - The DriveNC adapter needs a published camera with a matching `nc-<number>` ID, coordinates, `Traffic` category and a snapshot feed with `driveNC: {id, code}`. The validator requires the matching DriveNC still URL. Optional `boards` entries of the form `[county, page, [numericIds]]` speed up the legacy loopback list viewer. They cannot add cameras.
 - `partner:true` enables persistent attribution and partner HLS status. `replay` identifies a provider-published HLS recording. The UI labels it **Replay**. The specialized river adapter takes `river: {primary, alternate}` with two approved HDRelay widget UUIDs. Use `/river.html?autoplay=1` for the primary view and append `#alternate` for the other one. The EarthCam page lookup takes `livePage: {camera, key, path}` for one partner HLS camera with a recording as its base player. Its fallback stays labeled **Replay**. Check [the implementation map](features.md) before enabling them for a new provider.
 
-A wall directory is not a capture plan. The [study](../week/README.md) has a separate list, permission scope, credentials and retention policy.
+The [study](../week/README.md) has its own roster, permissions, credentials and retention policy.
 
 ## Export
 
-The authenticated wall exposes its map through `/api/cameras`. The checked-in [sample GeoJSON](sample-cameras.geojson) is generated from illustrations. To export a configured map locally, choose a new file outside the checkout. The command refuses to overwrite an existing private export.
+The wall serves GeoJSON at `/api/cameras`. To export the same data without opening a player, choose a new output path outside the checkout. The export refuses to overwrite files. `--check` compares the result with the same catalog.
 
 ```sh
-npm run export:catalog -- --output "$HOME/private/asheville/map.geojson"
-npm run export:catalog -- --check --output "$HOME/private/asheville/map.geojson"
+(
+  set -e
+  export AVL_WALL_CONFIG_FILE="$HOME/private/asheville/wall.json"
+  output="$HOME/private/asheville/map.geojson"
+  npm run export:catalog -- --output "$output"
+  npm run export:catalog -- --check --output "$output"
+)
 ```
 
-To refresh the checked-in sample after changing illustrations, unset both wall settings and run `npm run export:catalog` and `npm run preview:art`.
+With both wall settings unset, `npm run export:catalog` and `npm run preview:art` regenerate the checked-in [sample GeoJSON](sample-cameras.geojson) and illustrations.

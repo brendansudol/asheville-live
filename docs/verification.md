@@ -4,7 +4,7 @@ Use Node 22.14+ in the 22 series. Run commands from the repository root. Use a c
 
 ## Automated checks
 
-The [Verify workflow](../.github/workflows/verify.yml) checks pull requests and updates to `main`. The two read-only jobs, **Camera wall** and **Photo study**, install their own lockfiles. They run on GitHub-hosted runners with Chrome and use the illustrated directory, fictional providers and generated frames. No private settings, real study actions, Vercel tokens or production media are required. A maintainer can rerun the checks from the Actions tab. Use the optional local FFmpeg and Docker tests below when changing those paths.
+The [Verify workflow](../.github/workflows/verify.yml) runs **Camera wall** and **Photo study** on pull requests and updates to `main`. Each read-only job installs its own dependencies and tests generated examples in Chrome. Run the local FFmpeg and Docker checks below when changing those paths.
 
 ## Wall
 
@@ -30,7 +30,7 @@ npm run test:browser
 npm run test:demo
 ```
 
-- `test:browser` uses [a fictional full directory](../tests/fixtures.ts) and simulated providers. It exercises the grid, detail, map, filters, saved cameras, sharing, traffic controls and failure handling.
+- `test:browser` uses [a fictional catalog](../tests/fixtures.ts) and simulated providers. It exercises the grid, detail, map, filters, saved cameras, sharing, traffic controls and failure handling.
 - `test:demo` checks the illustrated example, including narrow screens and reduced motion. It passes a catalog to plain Next.js to verify that this launch path still serves only illustrations.
 - `npm run test:media` checks real browser playback using local generated video. It needs installed Google Chrome and FFmpeg with H.264 encoding, available on PATH or through `FFMPEG_PATH`. No camera or media download is needed.
 
@@ -42,9 +42,9 @@ npm run test:host
 npm run check:renewal
 ```
 
-The hosted build replaces the viewer build. The [server check](../tests/host.ts) uses a temporary password and local port to confirm startup failures, access boundaries for HTTP and WebSockets, caching, the sample directory and configured GeoJSON. The [renewal test](../scripts/check-renewal.ts) uses locally generated H.264 video to exercise a socket change during playback. Use `TEST_BROWSER=chrome npm run check:renewal` for installed Google Chrome.
+The hosted build replaces the viewer build. The [server check](../tests/host.ts) uses a temporary password and local port to confirm startup failures, access boundaries for HTTP and WebSockets, caching, the sample catalog and configured GeoJSON. The [renewal test](../scripts/check-renewal.ts) uses locally generated H.264 video to exercise a socket change during playback. Use `TEST_BROWSER=chrome npm run check:renewal` for installed Google Chrome.
 
-An operator can additionally run `npm run test:host -- --configured` with `AVL_WALL_CONFIG_FILE` set. It checks the supplied directory in a disposable local server. It does not fetch upstream images or open real players. Store any private exports and test reports outside the checkout.
+An operator can additionally run `npm run test:host -- --configured` with `AVL_WALL_CONFIG_FILE` set. It checks the supplied catalog in a disposable local server. It does not fetch upstream images or open real players. Store any private exports and test reports outside the checkout.
 
 To check the actual runtime image with Docker running, use
 
@@ -53,7 +53,7 @@ docker build -t asheville-wall:local .
 npm run test:container
 ```
 
-Building downloads packages. The test itself uses the already built image, no network and no published ports. It signs in, loads the fictional directory, checks eight visible road subscriptions after a simulated reconnect and encodes a real H.264 frame with the container's Chromium. Use `WALL_TEST_IMAGE` for a different local tag.
+Building downloads packages. The test itself uses the already built image, no network and no published ports. It signs in, loads the fictional catalog, checks eight visible road subscriptions after a simulated reconnect and encodes a real H.264 frame with the container's Chromium. Use `WALL_TEST_IMAGE` for a different local tag.
 
 ## Gallery
 
@@ -71,7 +71,7 @@ npm --prefix week run test:browser
 
 The tests cover date boundaries, expected keys, validation, storage bindings, image quality and retention. The browser check uses a local production build on port 37943. It first verifies disconnected APIs, then supplies generated image responses for timeline, mobile, keyboard, credit and download checks. It uses installed Google Chrome by default. With matching Playwright browsers installed you can also pass `-- chromium webkit firefox`.
 
-For an operator-only schedule check, set `AVL_WEEK_CONFIG_FILE` and run `npm --prefix week run check:plan`. Inspect the counts and dates. The live operator action named `check` is a separate, **writing** action. Never use it as a smoke test.
+To [check a private schedule offline](../week/README.md#decide-what-to-collect), use `check:plan`. The live operator action `check` **saves real photos**.
 
 ## Review before sharing code
 

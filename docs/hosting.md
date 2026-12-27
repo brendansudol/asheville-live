@@ -1,17 +1,15 @@
 # Hosting and access
 
-The repository describes two deployment targets. A wall-only installation needs just the first. Use separate project settings so the wall never receives storage or photo study credentials.
+The gallery is optional. Use a separate Vercel project for each app so its credentials, storage and releases stay independent.
 
-| Target | Root | Entry | Viewer access |
+| Target | Root | Runtime | Viewer access |
 | --- | --- | --- | --- |
-| Wall | repository root | [Dockerfile](../Dockerfile) and [custom Node server](../scripts/family/server.ts) | App password, with additional platform protection for previews as appropriate |
-| Optional gallery | [week/](../week/README.md) | Next.js, Workflow and private Blob | Platform authentication on every domain, including production |
-
-The root [Vercel configuration](../vercel.json) selects the container. The [gallery configuration](../week/vercel.json) selects Next.js. The repository does not set account permissions, domain aliases or storage bindings. Check the actual project and team before uploading anything. Avoid exposing production settings to untrusted changes or builds from forks.
+| [Wall](../vercel.json) | Repository root | [Container](../Dockerfile) with a [custom Node server](../scripts/family/server.ts) | App password, plus platform authentication for previews |
+| [Gallery](../week/vercel.json) | [`week/`](../week/README.md) | Next.js, Workflow and private Blob | Platform authentication on every domain, including production |
 
 ## Deploy from one repository
 
-Keep the two projects independent even if both follow `main`. Link each existing project in its Git settings and use the roots in the table above. Keep the gallery on its original deployment until any active study and review period are finished. A Git connection can start a build. Confirm the project, environment scopes and access policy first.
+Before linking Git, confirm the team, project root, domains and environment scopes. Linking can start a build. Leave any active study on its original deployment through collection and review. Gallery previews need [access to shared artwork](../week/README.md#review-a-branch) outside `week/`.
 
 | Environment | Wall | Gallery |
 | --- | --- | --- |
@@ -19,30 +17,31 @@ Keep the two projects independent even if both follow `main`. Link each existing
 | Preview | Platform authentication, a separate test `AVL_FAMILY_ACCESS` and **no camera configuration** | Platform authentication and [generated illustrations](../week/README.md#review-a-branch), with no study settings, operator credentials or storage binding |
 | CI | Generated examples and simulated sources | Generated frames and a local test calendar |
 
-Never reuse a production password verifier on previews. A separate gate also keeps session keys independent. Review any environment variables inherited through team settings or storage integrations. Keep Git Fork Protection enabled and review outside contributions before allowing either builds or workflows. If deployment addresses should stay out of public discussions, turn off Vercel's Git comments, commit statuses and GitHub deployment records. Review builds in the private dashboard.
+Check inherited variables and storage integrations. Keep Git Fork Protection enabled and review outside contributions before approving builds or workflows. To keep deployment addresses private, disable Vercel’s Git comments, commit statuses and GitHub deployment records. Inspect builds in the Vercel dashboard.
 
-For each change, use a branch and pull request. Wait for **Camera wall** and **Photo study** in [Verify](verification.md) and check the protected preview in a fresh browser. The wall preview should show 16 illustrated views after login. A gallery preview should show nine example views and a **Demo** label. The [gallery demo](../week/README.md) also works locally without storage. Merge the tested change into `main`. Confirm the active production revision in the relevant project and keep the prior deployment available for rollback.
-
-Both `vercel.json` files include a [build filter](https://vercel.com/docs/project-configuration/vercel-json#ignorecommand). Each compares `HEAD` with [the previous successful deployment](https://vercel.com/docs/environment-variables/system-environment-variables#vercel_git_previous_sha) on that branch. The wall watches its container configuration, source, public assets and server and traffic scripts. The gallery watches its own directory, excluding tests and its README. Gallery previews also watch the shared artwork in the wall. A documentation-only change can therefore appear as a skipped or canceled build. The first deployment on a branch, or an unavailable comparison commit, triggers a build. Update the filter and [its test](../tests/deployments.test.ts) when changing what the Dockerfile or gallery consumes. Use a deliberate redeploy for settings-only changes.
+Before merging, wait for [both checks](verification.md#automated-checks) and test the protected preview in a fresh browser. Expect 16 illustrated views after wall login or nine gallery views with a **Demo** label. After merging to `main`, [verify the release](#validate-a-release) and keep a rollback target.
 
 ### Check a skipped build
 
-The [wall](../vercel.json) and [gallery](../week/vercel.json) use Git from the Vercel checkout. Keep `.git` out of the exclusion lists in both `.vercelignore` files. [Vercel CLI already omits local Git metadata](https://vercel.com/docs/builds/build-features#ignored-files-and-folders). The [Docker allowlist](../.dockerignore) controls the wall image independently.
+The [build filters](https://vercel.com/docs/project-configuration/vercel-json#ignorecommand) compare `HEAD` with the branch’s [previous successful deployment](https://vercel.com/docs/environment-variables/system-environment-variables#vercel_git_previous_sha). A new branch or missing comparison commit triggers a build. Redeploy explicitly for settings-only changes.
 
-1. Push an app change to a branch and wait for the protected preview to become ready.
-2. Push a change to documentation alone on that branch. The build should stop at the ignore step and the previous preview should still work.
-3. If the second push builds, check the log for a missing comparison commit or `git diff --no-index`. The latter means Git cannot see the checkout. Check the project root and exclusions. Run the [deployment tests](../tests/deployments.test.ts) after adjusting either filter.
+- The wall watches container and build files, `src/`, `public/`, `scripts/family/` and `scripts/traffic/`.
+- The gallery watches `week/` except its README and tests. Previews also watch shared sample data and artwork.
+
+A documentation-only push can appear as **Canceled**. Check that the ignore command exited with code 0 and that the domain still points to the expected ready deployment. The latest build attempt can differ from the live revision.
+
+If an unrelated change rebuilds, look for a missing comparison commit or `git diff --no-index` in the build log. Check the root and both `.vercelignore` files. Leave Git metadata available on Vercel. [Vercel CLI omits local Git metadata](https://vercel.com/docs/builds/build-features#ignored-files-and-folders) and the wall has its own [Docker allowlist](../.dockerignore). Update [the filter tests](../tests/deployments.test.ts) when build inputs change.
 
 ## Choose a wall process
 
-| Command | Input and access |
+| Local launch | Input and access |
 | --- | --- |
 | `npm run dev` | Illustrated examples on `127.0.0.1:3000`. Plain Next.js never installs an operator catalog. |
-| `ASHEVILLE_VIDEO=0 npm run dev:helper` | Loopback preview using a configured directory and no local traffic relay. |
-| `npm run build` then `npm start` | Compiles and runs the same HTTP server used by the container. Its local port defaults to 37800. It requires a gate for any configured directory. |
+| [Configured helper](../README.md#bring-your-own-cameras) | Loads a private catalog on loopback with the local traffic relay off. |
+| `npm run build` then `npm start` | Compiles and runs the same HTTP server used by the container. Its local port defaults to 37800. It requires a gate for any configured catalog. |
 | `npm run build:viewer` then `npm run window` | Optional [foreground viewer](desktop.md). Rebuild with `npm run build` before using the family server again. |
 
-The container binds its HTTP port on all interfaces. The app refuses a hosted start without a valid access record. For a strictly local Docker illustration test only, the Docker command below maps the container port to loopback. It does not supply a directory, camera account or password.
+The container binds its HTTP port on all interfaces. The app refuses a hosted start without a valid access record. For a strictly local Docker illustration test only, the Docker command below maps the container port to loopback. It uses the illustrated catalog without a password.
 
 ```sh
 docker build -t asheville-wall .
