@@ -20,7 +20,8 @@ The wall has one grid, one detail viewer and one map. They render the same catal
 | Add a playback format | [Camera model](../src/lib/model.ts), schema, browser projection, [media player](../src/components/MediaPlayer.tsx) and tile | Unit tests, a local media fixture, cleanup on scrolling, loss of connection, paused state and detail mode. |
 | Support another iframe | [Allowed origins](../src/lib/embed-origins.ts) shared with [Next.js headers](../next.config.ts) | Review the exact trusted origin and permission to embed. Test an allowed and a rejected host. |
 | Change the map | CameraMap and [styles](../src/app/globals.css) | Single marker, overlapping sites, clustered overview, mobile panel, keyboard access, tile credit and area selection. |
-| Change the study | [Study guide](../week/README.md) | Run its own calendar, storage, image and browser tests. Confirm existing identifiers still agree with the archive. |
+| Change the family sign-in or lock flow | [Sign-in page](../scripts/family/door.ts), [server access checks](../scripts/family/access.ts) and [session UI](../src/components/FamilySession.tsx) | Open a shared link while signed out. Sign in, verify the selection, then lock. Check other tabs, API requests and new video connections. |
+| Change the gallery or capture process | [Follow a photo](#follow-a-photo) and [study guide](../week/README.md) | Test the calendar, image checks, storage and browser. Preserve identifiers already used in the archive. |
 
 ## Video and stills
 
@@ -31,6 +32,15 @@ The tile reports visibility to the grid. Visible views receive the playback budg
 - The hosted DriveNC path uses the published map player in [a server browser](../scripts/family/players.ts). It checks camera identity, starts players in batches and backs off under load. [Media](../scripts/family/media.ts) produces silent H.264 fragments. [Room](../scripts/family/room.ts) shares a camera on an instance, limits concurrent views and releases unused sources.
 - The [WebSocket protocol](../src/lib/road-wire.ts) carries the selected numeric IDs and focused view. [Connection](../src/lib/road-connection.ts) renews a socket while waiting for replacement frames. [WebPicture](../src/lib/web-picture.ts) appends media and checks playback progress. A slow or unsupported browser can still use previews and links. There is no permanent stream URL in the catalog.
 - [Desktop options](desktop.md) use separate local paths. The hosted wall does not depend on them.
+
+## Follow a photo
+
+For a new gallery feature, start with `npm --prefix week run demo` and [generated examples](../week/demo/fixtures.ts). A new way to compare images can often use the existing gallery data without changing collection.
+
+1. The [study settings](../week/lib/settings.ts) supply a separate roster. The [calendar](../week/lib/calendar.ts) decides which views are due at each local time. The [workflow](../week/workflows/week.ts) waits for each slot and stops after the last one.
+2. The [collector](../week/lib/collect.ts) requests a still or a player frame. [Image checks](../week/lib/picture.ts) distinguish an exact repeat from an unavailable or stale frame. The [store](../week/lib/store.ts) saves frames that pass the checks and records each outcome. Preserve these distinctions in summaries.
+3. Behind platform authentication, the [status endpoint](../week/app/api/status/route.ts) returns the schedule and log. The [image endpoint](../week/app/api/image/route.ts) checks the view, time and expiry. The live operator actions `check` and `start` write data. Use the [local tests](verification.md) for development.
+4. The [gallery](../week/app/page.tsx) uses [view helpers](../week/lib/view.ts) for counts, periods and CSV export. Check [the photo viewer](../week/app/Photo.tsx) and [daily ZIP](../week/app/DayZip.tsx) when changing credits or availability. A saved image can expire while its log entry remains.
 
 ## Keep both apps easy to change
 
