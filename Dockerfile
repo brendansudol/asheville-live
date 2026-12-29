@@ -1,6 +1,6 @@
 # The web wall runs on one HTTP origin. Desktop launchers, browser profiles,
 # test artifacts and environment files never enter the image.
-FROM node:22-bookworm-slim AS packages
+FROM node:26-bookworm-slim AS packages
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-fund --no-audit
@@ -18,7 +18,7 @@ RUN npm prune --omit=dev --no-fund --no-audit \
  && mv .next/cache /tmp/next-build-cache \
  && ln -s /tmp/asheville-next-cache .next/cache
 
-FROM node:22-bookworm-slim
+FROM node:26-bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends chromium ca-certificates fonts-liberation && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 AVL_IN_CONTAINER=1 PORT=80

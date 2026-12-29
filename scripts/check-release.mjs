@@ -117,6 +117,7 @@ function inspect(label, file, mode, hash) {
       /\b(private|credentials|cookie|session|profile|operator|capture|production)\b/i.test(file)) ||
     (!configs.has(basename(file)) &&
       !textExtensions.has(extname(file)) &&
+      file !== ".tool-versions" &&
       file !== ".github/workflows/verify.yml" &&
       file !== "docs/sample-cameras.geojson" &&
       !file.endsWith(".command"))

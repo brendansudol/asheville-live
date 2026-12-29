@@ -4,8 +4,10 @@ import { spawn } from "node:child_process";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
+const { engines } = JSON.parse(readFileSync("/app/package.json", "utf8"));
+assert.equal(process.versions.node.split(".")[0] + ".x", engines.node);
 assert.ok(!existsSync("/app/week") && !existsSync("/app/tests") && !existsSync("/app/.env"));
 const origin = "http://127.0.0.1";
 const child = spawn(process.execPath, [".family/server.cjs"], {

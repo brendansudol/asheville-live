@@ -28,7 +28,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: .tool-versions
           package-manager-cache: false
       - name: Check the tracked files before installing
         run: node scripts/check-release.mjs
@@ -39,6 +39,7 @@ jobs:
           npm run lint
           npm run typecheck
           npm test
+          npm run check:config
           npm run export:catalog -- --check
           npm run preview:art -- --check
       - name: Test the demo and simulated sources in Chrome
@@ -53,6 +54,10 @@ jobs:
           npm run build
           npm run test:host
           TEST_BROWSER=chrome npm run check:renewal
+      - name: Test the wall container with generated video
+        run: |
+          docker build -t asheville-wall:local .
+          npm run test:container
 
   gallery:
     name: Photo study
@@ -67,7 +72,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: .tool-versions
           package-manager-cache: false
       - run: npm ci --no-fund
       - name: Verify the sample calendar and archive boundaries

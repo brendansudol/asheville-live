@@ -5,6 +5,15 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 
+test("both apps use the Node major selected for local development and CI", () => {
+  const version = readFileSync(".tool-versions", "utf8").match(/^node (\d+)$/m)?.[1];
+  assert.equal(version, process.versions.node.split(".")[0]);
+  for (const file of ["package.json", "week/package.json"]) {
+    const { engines } = JSON.parse(readFileSync(file, "utf8"));
+    assert.equal(engines.node, version + ".x");
+  }
+});
+
 test("Git builds retain revision metadata outside the container", () => {
   for (const file of [".vercelignore", "week/.vercelignore"]) {
     // Removing .git here turns git diff into a filesystem comparison.
