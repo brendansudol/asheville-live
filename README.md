@@ -6,7 +6,7 @@ Explore Asheville and the Blue Ridge Mountains through a camera grid and map. Op
 
 Both apps use TypeScript and Next.js. The wall lives at the root and the [photo study](week/README.md) in `week/`. Each has its own install, deployment and access controls.
 
-**Try both with illustrations.** You only need Node 22.14 or later in the 22 series and npm. Camera lists, credentials and saved photos stay outside the repository. Run commands from the repository root.
+**Try both with illustrations.** You only need Node 26.x and npm. If you use mise, run `mise install` from the repository root to install the version in [.tool-versions](.tool-versions). Check that `node --version` prints `v26.x.x` before installing dependencies. Camera lists, credentials and saved photos stay outside the repository. Run commands from the repository root.
 
 ## Try the wall
 

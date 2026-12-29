@@ -4,7 +4,7 @@
 
 - Check `git status --short --branch` and recent commits. Preserve unrelated edits. The [code guide](docs/features.md) traces a camera and a photo through the apps.
 - For the owner’s installation, follow [the handoff instructions](docs/handoff.md#owner-context) to find their optional private `<repository>-notes` README. Public contributions need only this checkout.
-- Use Node 22.14+ in the 22 series. Follow the [wall](README.md#try-the-wall) or [gallery](README.md#try-the-gallery) quick start. Each has its own lockfile. Next.js may append guidance to this file during development. Review generated changes separately.
+- Use Node 26.x as specified in [.tool-versions](.tool-versions). Follow the [wall](README.md#try-the-wall) or [gallery](README.md#try-the-gallery) quick start. Each has its own lockfile. Next.js may append guidance to this file during development. Review generated changes separately.
 
 ## Boundaries to preserve
 

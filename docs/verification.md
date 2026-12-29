@@ -1,10 +1,10 @@
 # Verification
 
-Use Node 22.14+ in the 22 series. Run commands from the repository root. Use a clean checkout without operator settings, `BASE_URL` or a development server already running. Install the wall with `npm ci` and the gallery with `npm --prefix week ci`.
+Use Node 26.x. Run commands from the repository root. Use a clean checkout without operator settings, `BASE_URL` or a development server already running. Install the wall with `npm ci` and the gallery with `npm --prefix week ci`.
 
 ## Automated checks
 
-The [Verify workflow](../.github/workflows/verify.yml) runs **Camera wall** and **Photo study** on pull requests and updates to `main`. Each read-only job installs its own dependencies and tests generated examples in Chrome. Run the local FFmpeg and Docker checks below when changing those paths.
+The [Verify workflow](../.github/workflows/verify.yml) runs **Camera wall** and **Photo study** on pull requests and updates to `main`. Both jobs select Node from [.tool-versions](../.tool-versions), install their own dependencies and test generated examples in Chrome. The wall job also builds and tests the Docker image. Run the local FFmpeg check below when changing media playback.
 
 ## Wall
 

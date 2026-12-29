@@ -7,7 +7,7 @@ await build({
   outfile: ".family/server.cjs",
   bundle: true,
   platform: "node",
-  target: "node22",
+  target: "node26",
   packages: "external",
   format: "cjs",
 });

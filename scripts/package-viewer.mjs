@@ -19,7 +19,7 @@ await build({
   outExtension: { ".js": ".cjs" },
   platform: "node",
   format: "cjs",
-  target: "node22",
+  target: "node26",
   bundle: true,
   define: { "process.env.AVL_VIEWER_ONLY": '"1"' },
   plugins: [
@@ -73,7 +73,7 @@ await writeFile(
   `Asheville Live  /  Hosted viewer
 
 This folder opens an existing Asheville Live deployment. It does not host a site.
-Use a current Google Chrome and Node.js 22.14 or newer. No npm install, build,
+Use a current Google Chrome and Node.js 26.x. No npm install, build,
 extension or browser setting change is required. Keep this folder together.
 
 1. Double-click Start Traffic Wall.command for the traffic preset

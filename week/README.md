@@ -6,7 +6,7 @@ The [wall](../README.md) and gallery are in one repository. Their directories ha
 
 ## Explore locally
 
-Use Node 22.14 or later in the 22 series. From the repository root, run
+Use Node 26.x and npm. From the repository root, run
 
 ```sh
 npm --prefix week ci

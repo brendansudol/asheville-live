@@ -4,7 +4,7 @@
   "private": true,
   "description": "A live camera wall and geographic viewer for Asheville and the surrounding Blue Ridge.",
   "engines": {
-    "node": ">=22.14.0"
+    "node": "26.x"
   },
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
@@ -61,7 +61,7 @@
     "@next/eslint-plugin-next": "16.5.3",
     "@playwright/test": "1.61.1",
     "@types/leaflet": "^1.9.21",
-    "@types/node": "^22",
+    "@types/node": "^26",
     "@types/on-headers": "1.0.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",

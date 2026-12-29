@@ -9,16 +9,20 @@ export NEXT_TELEMETRY_DISABLED=1
 # It never joins an older running wall or opens the user's usual Chrome profile.
 function asheville_has_node() {
   command -v npm >/dev/null && command -v node >/dev/null &&
-    node -e 'const [major,minor]=process.versions.node.split(".").map(Number); process.exit(major>22||(major===22&&minor>=14)?0:1)'
+    node -e 'process.exit(process.versions.node.startsWith("26.") ? 0 : 1)'
 }
 if ! asheville_has_node; then
   export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+  if ! asheville_has_node && command -v mise >/dev/null && node_home=$(mise where node@26 2>/dev/null); then
+    export PATH="$node_home/bin:$PATH"
+  fi
   if ! asheville_has_node && [[ -s "${NVM_DIR:-$HOME/.nvm}/nvm.sh" ]]; then
     source "${NVM_DIR:-$HOME/.nvm}/nvm.sh"
+    nvm use --silent 26 || true
   fi
 fi
 if ! asheville_has_node; then
-  echo "Install Node.js 22.14 or newer with npm, then open this file again."
+  echo "Install Node.js 26.x with npm, then open this file again."
   exit 1
 fi
 if [[ ! -x node_modules/.bin/next || package-lock.json -nt node_modules/.package-lock.json ]]; then
